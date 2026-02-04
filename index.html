@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Sinh Viên</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #999;
+            padding: 8px;
+            text-align: center;
+        }
+        img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        button {
+            padding: 4px 8px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+<h3>NHÓM 15 SÁNG THỨ 4</h3>
+<h4> Danh sách thành viên</h4>
+
+<table style="width:80%; margin-bottom:30px; border-collapse: collapse;" border="1">
+    <thead>
+        <tr>
+            <th>MSSV</th>
+            <th>Họ và tên</th>
+            <th>Lớp</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>DH52005758</td>
+            <td>Nguyễn Vũ Ân Điển</td>
+            <td>D21_TH02</td>
+        </tr>
+        <tr>
+            <td>DH52200478</td>
+            <td>Nguyễn Hữu Đạt</td>
+            <td>D22_TH06</td>
+        </tr>
+        <tr>
+            <td>DH52201374</td>
+            <td>Phạm Văn Sơn</td>
+            <td>D22_TH10</td>
+        </tr>
+        <tr>
+            <td>DH52201473</td>
+            <td>Lý Thu Thảo</td>
+            <td>D22_TH10</td>
+        </tr>
+    </tbody>
+</table>
+<h2>DANH SÁCH SINH VIÊN</h2>
+
+<input type="text" id="name" placeholder="Tên sinh viên">
+<input type="text" id="avatar" placeholder="Link avatar">
+<button onclick="addStudent()">Thêm</button>
+
+<br><br>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Avatar</th>
+            <th>Tên</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody id="data"></tbody>
+</table>
+
+<script>
+https://6982a5559c3efeb892a2e520.mockapi.io/api/sinhvien
+
+function loadData() {
+    fetch(API)
+        .then(res => res.json())
+        .then(data => {
+            let html = "";
+            data.forEach(sv => {
+                html += `
+                <tr>
+                    <td>${sv.id}</td>
+                    <td><img src="${sv.avatar}"></td>
+                    <td>${sv.name}</td>
+                    <td>${new Date(sv.createdAt).toLocaleString()}</td>
+                    <td>
+                        <button onclick="editStudent('${sv.id}','${sv.name}','${sv.avatar}')">Sửa</button>
+                        <button onclick="deleteStudent('${sv.id}')">Xóa</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById("data").innerHTML = html;
+        });
+}
+loadData();
+
+// CREATE
+function addStudent() {
+    fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: name.value,
+            avatar: avatar.value
+        })
+    }).then(() => {
+        name.value = "";
+        avatar.value = "";
+        loadData();
+    });
+}
+
+// DELETE
+function deleteStudent(id) {
+    if (!confirm("Xóa sinh viên này?")) return;
+    fetch(`${API}/${id}`, { method: "DELETE" })
+        .then(() => loadData());
+}
+
+// UPDATE
+function editStudent(id, oldName, oldAvatar) {
+    let newName = prompt("Tên mới:", oldName);
+    let newAvatar = prompt("Avatar mới:", oldAvatar);
+    if (!newName || !newAvatar) return;
+
+    fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: newName,
+            avatar: newAvatar
+        })
+    }).then(() => loadData());
+}
+</script>
+
+</body>
+</html>
